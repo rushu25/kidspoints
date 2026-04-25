@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kids Points Tracker</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <style>
+    /* Art direction: family-friendly reward tracker → warm, cheerful, structured
+       Palette: warm neutrals with playful teal accent
+       Typography: Satoshi for clean readability across mobile and dashboard-like UI
+       Density: balanced */
+
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2rem);
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+
+      --color-bg: #f7f6f2;
+      --color-surface: #fdfcf9;
+      --color-surface-2: #f3f0ea;
+      --color-surface-offset: #ebe6de;
+      --color-border: #d8d2c8;
+      --color-divider: #e2ddd4;
+      --color-text: #26231d;
+      --color-text-muted: #6f6a60;
+      --color-text-faint: #9b958a;
+      --color-text-inverse: #fdfcf8;
+      --color-primary: #0c7a7c;
+      --color-primary-hover: #095d5f;
+      --color-primary-highlight: #d8eeee;
+      --color-success: #4d7f28;
+      --color-warning: #b8611c;
+      --color-error: #a64261;
+      --shadow-sm: 0 1px 2px rgba(31, 26, 18, 0.06);
+      --shadow-md: 0 10px 24px rgba(31, 26, 18, 0.1);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.8rem;
+      --radius-lg: 1.1rem;
+      --radius-xl: 1.4rem;
+      --radius-full: 999px;
+      --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --font-body: 'Satoshi', 'Inter', sans-serif;
+      --font-display: 'Satoshi', 'Inter', sans-serif;
+      --content-default: 1100px;
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #181714;
+      --color-surface: #211f1b;
+      --color-surface-2: #2a2723;
+      --color-surface-offset: #302c27;
+      --color-border: #3d3933;
+      --color-divider: #35312b;
+      --color-text: #ece7df;
+      --color-text-muted: #bab2a6;
+      --color-text-faint: #8e867b;
+      --color-text-inverse: #171512;
+      --color-primary: #69b9bb;
+      --color-primary-hover: #87cbcc;
+      --color-primary-highlight: #273636;
+      --color-success: #8fc65f;
+      --color-warning: #f0a85f;
+      --color-error: #de7b9a;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * , *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      color: var(--color-text);
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 28%),
+        linear-gradient(180deg, var(--color-bg), var(--color-surface-2));
+    }
+    img, svg { display: block; max-width: 100%; }
+    button, input { font: inherit; }
+    button {
+      cursor: pointer;
+      border: none;
+      transition: transform var(--transition-interactive), background var(--transition-interactive), color var(--transition-interactive), border-color var(--transition-interactive), box-shadow var(--transition-interactive);
+    }
+    button:active { transform: translateY(1px) scale(0.99); }
+    :focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--color-primary) 70%, white 30%);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      max-width: var(--content-default);
+      margin: 0 auto;
+      padding: var(--space-4);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+      padding: var(--space-4) 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-mark {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: var(--radius-lg);
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--color-primary-highlight), color-mix(in srgb, var(--color-primary) 15%, var(--color-surface)));
+      color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .brand-subtitle {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn, .btn {
+      min-height: 44px;
+      min-width: 44px;
+      border-radius: var(--radius-full);
+    }
+
+    .icon-btn {
+      display: inline-grid;
+      place-items: center;
+      padding: 0 var(--space-3);
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      padding: 0.82rem 1rem;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-text-muted);
+      border: 1px dashed color-mix(in srgb, var(--color-text) 18%, transparent);
+    }
+
+    .hero, .card {
+      background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero {
+      padding: clamp(var(--space-6), 4vw, var(--space-10));
+      margin-bottom: var(--space-6);
+      display: grid;
+      gap: var(--space-6);
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: start;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-full);
+      background: var(--color-primary-highlight);
+      color: var(--color-primary);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-4);
+    }
+
+    h1 {
+      margin: 0 0 var(--space-3);
+      font-size: var(--text-xl);
+      line-height: 1.12;
+      font-weight: 700;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--color-text-muted);
+      max-width: 58ch;
+    }
+
+    .hero-summary {
+      display: grid;
+      gap: var(--space-4);
+      align-content: start;
+    }
+
+    .summary-box {
+      background: var(--color-surface-2);
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+      border-radius: calc(var(--radius-xl) - var(--space-2));
+      padding: var(--space-4);
+    }
+
+    .summary-label {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-muted);
+      font-weight: 700;
+    }
+
+    .summary-value {
+      margin-top: var(--space-2);
+      font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+      line-height: 1;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .summary-note {
+      margin-top: var(--space-2);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .card {
+      padding: var(--space-5);
+      content-visibility: auto;
+    }
+
+    .card h2 {
+      margin: 0 0 var(--space-2);
+      font-size: var(--text-lg);
+      line-height: 1.2;
+    }
+
+    .card-intro {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-4);
+    }
+
+    .stack { display: grid; gap: var(--space-4); }
+
+    .field-group { display: grid; gap: var(--space-2); }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 120px auto;
+      gap: var(--space-2);
+      align-items: end;
+      padding: var(--space-3);
+      background: var(--color-surface-2);
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+      border-radius: var(--radius-lg);
+    }
+
+    .field-row.compact {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+
+    label {
+      display: grid;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.85rem 0.95rem;
+      border-radius: var(--radius-md);
+      border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
+
+    input::placeholder { color: var(--color-text-faint); }
+    input:focus {
+      border-color: color-mix(in srgb, var(--color-primary) 60%, white 10%);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 15%, transparent);
+      outline: none;
+    }
+
+    .inline-actions {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .helper-text, .empty-copy {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .mini-list {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .mini-item {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      align-items: center;
+      padding: var(--space-3);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-2);
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+    }
+
+    .mini-item strong {
+      display: block;
+      font-size: var(--text-sm);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .pill-positive { background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface)); color: var(--color-success); }
+    .pill-negative { background: color-mix(in srgb, var(--color-error) 16%, var(--color-surface)); color: var(--color-error); }
+    .pill-neutral { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface)); color: var(--color-text-muted); }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: var(--space-4);
+    }
+
+    .behaviour-list {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .behaviour-card {
+      padding: var(--space-4);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, var(--color-surface), var(--color-surface-2));
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+    }
+
+    .behaviour-top {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      align-items: start;
+      margin-bottom: var(--space-4);
+    }
+
+    .behaviour-name {
+      margin: 0;
+      font-size: var(--text-base);
+      font-weight: 700;
+    }
+
+    .behaviour-meta {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      margin-top: var(--space-1);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .stat-tile {
+      background: var(--color-surface);
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3);
+    }
+
+    .stat-label {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      margin-top: var(--space-2);
+      font-size: var(--text-lg);
+      line-height: 1.1;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .behaviour-actions {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      flex: 1 1 180px;
+      min-height: 46px;
+      border-radius: var(--radius-lg);
+      padding: 0.9rem 1rem;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .action-btn.primary {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    .action-btn.secondary {
+      background: color-mix(in srgb, var(--color-text) 5%, var(--color-surface));
+      color: var(--color-text);
+      border-color: color-mix(in srgb, var(--color-text) 10%, transparent);
+    }
+
+    .footer-note {
+      margin-top: var(--space-6);
+      text-align: center;
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .hidden { display: none !important; }
+
+    .empty-state {
+      border: 1px dashed color-mix(in srgb, var(--color-text) 16%, transparent);
+      background: var(--color-surface-2);
+      border-radius: var(--radius-xl);
+      padding: var(--space-8) var(--space-4);
+      text-align: center;
+    }
+
+    .empty-state svg {
+      margin: 0 auto var(--space-3);
+      color: var(--color-text-faint);
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-3); }
+      .topbar { align-items: start; }
+      .field-row { grid-template-columns: 1fr; }
+      .score-grid { grid-template-columns: 1fr; }
+      .behaviour-top { flex-direction: column; }
+      .toolbar { width: 100%; justify-content: flex-start; }
+      .hero, .card, .behaviour-card { border-radius: var(--radius-lg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="sr-only" style="position:absolute;left:-9999px;">Skip to content</a>
+
+  <div class="app-shell">
+    <header class="topbar" aria-label="App header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Kids Points Tracker logo">
+            <path d="M10 31c0-8.5 6-14 14-14s14 5.5 14 14" />
+            <path d="M18 17v-4a6 6 0 0 1 12 0v4" />
+            <path d="M24 23v12" />
+            <path d="M18 29h12" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Kids Points Tracker</div>
+          <div class="brand-subtitle">Reward progress, spot habits, keep it simple.</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="icon-btn" type="button" id="themeToggle" aria-label="Switch to dark mode" title="Toggle theme">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+        <button class="btn btn-secondary" type="button" id="resetAllBtn">Reset all</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="pageTitle">
+        <div>
+          <div class="eyebrow">Family habit tracker</div>
+          <h1 id="pageTitle">Create a child profile, set behaviors, and tap to add or subtract points.</h1>
+          <p>The setup panel lets you define the child name and the point value for each behavior. Once saved, the dashboard shows each behavior, cumulative points, and one-tap buttons to apply the preset value anytime.</p>
+        </div>
+
+        <div class="hero-summary">
+          <div class="summary-box">
+            <div class="summary-label">Current child</div>
+            <div class="summary-value" id="summaryChild">—</div>
+            <div class="summary-note" id="summaryBehaviours">No behaviors set yet.</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Grand total</div>
+            <div class="summary-value" id="grandTotalHero">0</div>
+            <div class="summary-note">Stored on this device so progress stays available after refresh.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="layout" aria-label="Tracker workspace">
+        <aside class="card" aria-labelledby="setupTitle">
+          <h2 id="setupTitle">Setup</h2>
+          <p class="card-intro">Enter the child name, then define each behavior and its point value. Negative values work for penalties too.</p>
+
+          <form id="setupForm" class="stack" novalidate>
+            <div class="field-group">
+              <label for="childName">Child name
+                <input id="childName" name="childName" type="text" maxlength="40" placeholder="For example, Aarav" required />
+              </label>
+            </div>
+
+            <div class="field-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);">
+                <label style="margin:0;">Behaviors</label>
+                <button class="btn btn-ghost" type="button" id="addBehaviourBtn">+ Add behavior</button>
+              </div>
+              <div id="behaviourFields" class="stack" aria-live="polite"></div>
+            </div>
+
+            <div class="inline-actions">
+              <button class="btn btn-primary" type="submit">Save tracker</button>
+              <button class="btn btn-secondary" type="button" id="newChildBtn">New child</button>
+            </div>
+          </form>
+
+          <div style="height:1px;background:var(--color-divider);margin:var(--space-5) 0;"></div>
+
+          <div>
+            <h2 style="font-size:var(--text-base);margin-bottom:var(--space-2);">Saved behavior values</h2>
+            <p class="helper-text" style="margin-bottom:var(--space-3);">These become the one-tap buttons on the dashboard.</p>
+            <div id="behaviourPreview" class="mini-list"></div>
+          </div>
+        </aside>
+
+        <section class="card" aria-labelledby="dashboardTitle">
+          <div class="dashboard-header">
+            <div>
+              <h2 id="dashboardTitle">Dashboard</h2>
+              <p class="card-intro" id="dashboardIntro" style="margin:0;">No child profile saved yet.</p>
+            </div>
+            <div class="pill pill-neutral" id="grandTotalPill" aria-live="polite">Total: 0</div>
+          </div>
+
+          <div id="dashboardEmpty" class="empty-state">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 14h28v20H10z" />
+              <path d="M16 22h16" />
+              <path d="M16 28h9" />
+              <path d="M24 10v8" />
+            </svg>
+            <div class="empty-copy">Add a child name and at least one behavior to unlock the points dashboard.</div>
+          </div>
+
+          <div id="dashboardContent" class="hidden">
+            <div id="behaviourCards" class="behaviour-list"></div>
+          </div>
+        </section>
+      </section>
+
+      <p class="footer-note">Tip: Use positive points for rewards and negative points for behaviors you want to reduce.</p>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'kidsPointsTracker.v1';
+      const DEFAULT_THEME = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+      const state = {
+        theme: safeReadTheme() || DEFAULT_THEME,
+        profile: loadProfile()
+      };
+
+      const elements = {
+        html: document.documentElement,
+        setupForm: document.getElementById('setupForm'),
+        childName: document.getElementById('childName'),
+        behaviourFields: document.getElementById('behaviourFields'),
+        addBehaviourBtn: document.getElementById('addBehaviourBtn'),
+        newChildBtn: document.getElementById('newChildBtn'),
+        resetAllBtn: document.getElementById('resetAllBtn'),
+        behaviourPreview: document.getElementById('behaviourPreview'),
+        dashboardIntro: document.getElementById('dashboardIntro'),
+        dashboardEmpty: document.getElementById('dashboardEmpty'),
+        dashboardContent: document.getElementById('dashboardContent'),
+        behaviourCards: document.getElementById('behaviourCards'),
+        grandTotalPill: document.getElementById('grandTotalPill'),
+        summaryChild: document.getElementById('summaryChild'),
+        summaryBehaviours: document.getElementById('summaryBehaviours'),
+        grandTotalHero: document.getElementById('grandTotalHero'),
+        themeToggle: document.getElementById('themeToggle'),
+        themeIcon: document.getElementById('themeIcon')
+      };
+
+      init();
+
+      function init() {
+        applyTheme();
+        bindEvents();
+        ensureAtLeastOneField();
+        hydrateFormFromState();
+        render();
+      }
+
+      function bindEvents() {
+        elements.addBehaviourBtn.addEventListener('click', () => addBehaviourField());
+        elements.newChildBtn.addEventListener('click', prepareFreshSetup);
+        elements.resetAllBtn.addEventListener('click', resetAllData);
+        elements.setupForm.addEventListener('submit', handleSaveProfile);
+        elements.behaviourFields.addEventListener('click', handleFieldActions);
+        elements.behaviourCards.addEventListener('click', handleDashboardActions);
+        elements.themeToggle.addEventListener('click', toggleTheme);
+      }
+
+      function safeReadTheme() {
+        try {
+          return localStorage.getItem('kidsPointsTheme');
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function saveTheme() {
+        try {
+          localStorage.setItem('kidsPointsTheme', state.theme);
+        } catch (error) {
+          // Ignore storage issues gracefully.
+        }
+      }
+
+      function applyTheme() {
+        elements.html.setAttribute('data-theme', state.theme);
+        const nextMode = state.theme === 'dark' ? 'light' : 'dark';
+        elements.themeToggle.setAttribute('aria-label', `Switch to ${nextMode} mode`);
+        elements.themeIcon.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveTheme();
+      }
+
+      function defaultProfile() {
+        return {
+          childName: '',
+          behaviours: []
+        };
+      }
+
+      function loadProfile() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultProfile();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return defaultProfile();
+          return {
+            childName: typeof parsed.childName === 'string' ? parsed.childName : '',
+            behaviours: Array.isArray(parsed.behaviours)
+              ? parsed.behaviours
+                  .filter(item => item && typeof item.name === 'string' && Number.isFinite(Number(item.points)))
+                  .map(item => ({
+                    id: item.id || crypto.randomUUID(),
+                    name: item.name.trim(),
+                    points: Number(item.points),
+                    total: Number(item.total) || 0,
+                    taps: Number(item.taps) || 0
+                  }))
+              : []
+          };
+        } catch (error) {
+          return defaultProfile();
+        }
+      }
+
+      function saveProfile() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profile));
+        } catch (error) {
+          window.alert('Unable to save data on this device right now.');
+        }
+      }
+
+      function ensureAtLeastOneField() {
+        if (elements.behaviourFields.children.length === 0) {
+          addBehaviourField();
+        }
+      }
+
+      function createFieldRow(behaviour = { name: '', points: '' }) {
+        const row = document.createElement('div');
+        row.className = 'field-row';
+        row.innerHTML = `
+          <label>
+            Behavior
+            <input type="text" class="behaviour-name-input" maxlength="60" placeholder="For example, Homework done" value="${escapeHtml(behaviour.name)}" />
+          </label>
+          <label>
+            Points
+            <input type="number" class="behaviour-points-input" step="1" placeholder="5 or -2" value="${behaviour.points !== '' ? Number(behaviour.points) : ''}" />
+          </label>
+          <button type="button" class="icon-btn remove-field-btn" aria-label="Remove behavior" title="Remove behavior">✕</button>
+        `;
+        elements.behaviourFields.appendChild(row);
+        refreshFieldLayout();
+      }
+
+      function addBehaviourField(behaviour) {
+        createFieldRow(behaviour);
+      }
+
+      function handleFieldActions(event) {
+        const button = event.target.closest('.remove-field-btn');
+        if (!button) return;
+        const rows = elements.behaviourFields.querySelectorAll('.field-row');
+        if (rows.length === 1) {
+          rows[0].querySelector('.behaviour-name-input').value = '';
+          rows[0].querySelector('.behaviour-points-input').value = '';
+          rows[0].querySelector('.behaviour-name-input').focus();
+          return;
+        }
+        button.closest('.field-row').remove();
+        refreshFieldLayout();
+      }
+
+      function refreshFieldLayout() {
+        const narrow = window.innerWidth <= 640;
+        elements.behaviourFields.querySelectorAll('.field-row').forEach(row => {
+          row.classList.toggle('compact', narrow);
+        });
+      }
+
+      window.addEventListener('resize', refreshFieldLayout);
+
+      function collectBehavioursFromForm() {
+        const rows = [...elements.behaviourFields.querySelectorAll('.field-row')];
+        return rows
+          .map(row => {
+            const name = row.querySelector('.behaviour-name-input').value.trim();
+            const pointsRaw = row.querySelector('.behaviour-points-input').value.trim();
+            return {
+              name,
+              pointsRaw,
+              points: Number(pointsRaw)
+            };
+          })
+          .filter(item => item.name !== '' || item.pointsRaw !== '');
+      }
+
+      function validateProfileForm(childName, behaviours) {
+        if (!childName.trim()) {
+          window.alert('Please enter the child name.');
+          elements.childName.focus();
+          return false;
+        }
+        if (behaviours.length === 0) {
+          window.alert('Please add at least one behavior.');
+          return false;
+        }
+        for (const behaviour of behaviours) {
+          if (!behaviour.name) {
+            window.alert('Each behavior needs a name.');
+            return false;
+          }
+          if (behaviour.pointsRaw === '' || Number.isNaN(behaviour.points)) {
+            window.alert(`Enter a valid point value for "${behaviour.name || 'the behavior'}".`);
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function mergeExistingTotals(behaviours) {
+        return behaviours.map(item => {
+          const existing = state.profile.behaviours.find(saved => saved.name.toLowerCase() === item.name.toLowerCase());
+          return {
+            id: existing?.id || crypto.randomUUID(),
+            name: item.name,
+            points: item.points,
+            total: existing?.total || 0,
+            taps: existing?.taps || 0
+          };
+        });
+      }
+
+      function handleSaveProfile(event) {
+        event.preventDefault();
+        const childName = elements.childName.value.trim();
+        const behaviours = collectBehavioursFromForm();
+
+        if (!validateProfileForm(childName, behaviours)) {
+          return;
+        }
+
+        state.profile = {
+          childName,
+          behaviours: mergeExistingTotals(behaviours)
+        };
+
+        saveProfile();
+        render();
+      }
+
+      function prepareFreshSetup() {
+        state.profile = defaultProfile();
+        saveProfile();
+        hydrateFormFromState();
+        render();
+        elements.childName.focus();
+      }
+
+      function resetAllData() {
+        const confirmed = window.confirm('This will clear the child name, behaviors, and all accumulated points. Continue?');
+        if (!confirmed) return;
+        state.profile = defaultProfile();
+        saveProfile();
+        hydrateFormFromState();
+        render();
+      }
+
+      function hydrateFormFromState() {
+        elements.childName.value = state.profile.childName || '';
+        elements.behaviourFields.innerHTML = '';
+        if (state.profile.behaviours.length) {
+          state.profile.behaviours.forEach(behaviour => addBehaviourField({ name: behaviour.name, points: behaviour.points }));
+        } else {
+          addBehaviourField();
+        }
+      }
+
+      function render() {
+        renderSummary();
+        renderPreview();
+        renderDashboard();
+      }
+
+      function grandTotal() {
+        return state.profile.behaviours.reduce((sum, behaviour) => sum + behaviour.total, 0);
+      }
+
+      function renderSummary() {
+        const total = grandTotal();
+        elements.summaryChild.textContent = state.profile.childName || '—';
+        elements.summaryBehaviours.textContent = state.profile.behaviours.length
+          ? `${state.profile.behaviours.length} behavior${state.profile.behaviours.length > 1 ? 's' : ''} saved.`
+          : 'No behaviors set yet.';
+        elements.grandTotalHero.textContent = formatPoints(total);
+        elements.grandTotalPill.textContent = `Total: ${formatPoints(total)}`;
+        elements.grandTotalPill.className = `pill ${toneClass(total)}`;
+      }
+
+      function renderPreview() {
+        const items = state.profile.behaviours;
+        elements.behaviourPreview.innerHTML = '';
+        if (!items.length) {
+          elements.behaviourPreview.innerHTML = '<p class="helper-text">Your saved behavior values will appear here.</p>';
+          return;
+        }
+
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'mini-item';
+          row.innerHTML = `
+            <div>
+              <strong>${escapeHtml(item.name)}</strong>
+              <div class="helper-text">Tap value used on dashboard</div>
+            </div>
+            <div class="pill ${toneClass(item.points)}">${formatPoints(item.points)}</div>
+          `;
+          elements.behaviourPreview.appendChild(row);
+        });
+      }
+
+      function renderDashboard() {
+        const hasProfile = Boolean(state.profile.childName && state.profile.behaviours.length);
+        elements.dashboardIntro.textContent = hasProfile
+          ? `${state.profile.childName}'s tracker is ready. Tap a behavior to apply its preset points.`
+          : 'No child profile saved yet.';
+        elements.dashboardEmpty.classList.toggle('hidden', hasProfile);
+        elements.dashboardContent.classList.toggle('hidden', !hasProfile);
+
+        if (!hasProfile) {
+          elements.behaviourCards.innerHTML = '';
+          return;
+        }
+
+        elements.behaviourCards.innerHTML = '';
+        state.profile.behaviours.forEach(behaviour => {
+          const card = document.createElement('article');
+          card.className = 'behaviour-card';
+          card.innerHTML = `
+            <div class="behaviour-top">
+              <div>
+                <h3 class="behaviour-name">${escapeHtml(behaviour.name)}</h3>
+                <div class="behaviour-meta">Preset value ${formatPoints(behaviour.points)} per tap</div>
+              </div>
+              <div class="pill ${toneClass(behaviour.total)}">${formatPoints(behaviour.total)}</div>
+            </div>
+            <div class="score-grid">
+              <div class="stat-tile">
+                <div class="stat-label">Cumulative points</div>
+                <div class="stat-value">${formatPoints(behaviour.total)}</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Times tapped</div>
+                <div class="stat-value">${behaviour.taps}</div>
+              </div>
+            </div>
+            <div class="behaviour-actions">
+              <button class="action-btn primary" type="button" data-action="apply" data-id="${behaviour.id}">Add ${formatPoints(behaviour.points)}</button>
+              <button class="action-btn secondary" type="button" data-action="undo" data-id="${behaviour.id}">Undo last tap</button>
+            </div>
+          `;
+          elements.behaviourCards.appendChild(card);
+        });
+      }
+
+      function handleDashboardActions(event) {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+        const behaviour = state.profile.behaviours.find(item => item.id === button.dataset.id);
+        if (!behaviour) return;
+
+        if (button.dataset.action === 'apply') {
+          behaviour.total += behaviour.points;
+          behaviour.taps += 1;
+        }
+
+        if (button.dataset.action === 'undo' && behaviour.taps > 0) {
+          behaviour.total -= behaviour.points;
+          behaviour.taps -= 1;
+        }
+
+        saveProfile();
+        render();
+      }
+
+      function formatPoints(value) {
+        const number = Number(value) || 0;
+        return number > 0 ? `+${number}` : `${number}`;
+      }
+
+      function toneClass(value) {
+        if (value > 0) return 'pill-positive';
+        if (value < 0) return 'pill-negative';
+        return 'pill-neutral';
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+    })();
+  </script>
+</body>
+</html>
